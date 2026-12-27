@@ -48,12 +48,14 @@ A modern, minimal open-source VPN client for Windows built with **WPF** and **.N
 
 ## Installation
 
-Download `saturn-client-windows-win-x64.zip` from [Releases](https://github.com/sartun-vpn/saturn-client-windows/releases/latest) and verify its SHA-256 against `SHA256SUMS.txt`.
+Download **`saturn-client-windows-win-x64-setup.exe`** (recommended) or the portable `saturn-client-windows-win-x64.zip` from [Releases](https://github.com/sartun-vpn/saturn-client-windows/releases/latest) and verify its SHA-256 against `SHA256SUMS.txt`.
 
-1. Extract the entire archive to a writable folder (do not run from inside the zip).
-2. Run `Saturn.exe`. Current builds are unsigned, so Windows SmartScreen may show a warning — choose **More info → Run anyway**.
-3. Open the invite link sent by your administrator (`https://<host>/s/<token>` or `saturn://v1?sub=…`). Windows hands `saturn://` links to Saturn through `"Saturn.exe" --import "%1"`; the same flow accepts a pasted share URL or link on the Home/Servers screen. A non-blocking banner confirms the profile is added/updated and its subscription is loaded.
-4. Click the orb to connect. **TUN** mode requests UAC elevation and uses the bundled Wintun driver. Re-opening the same invite updates the existing profile (no duplicate); a revoked link is reported clearly instead of connecting.
+**Installer:** run `saturn-client-windows-win-x64-setup.exe`. It installs Saturn per-user (no administrator rights required), creates Start Menu and optional Desktop shortcuts, registers the `saturn://` protocol handler, and adds an uninstaller in **Settings → Apps**. Current builds are unsigned, so Windows SmartScreen may show a warning — choose **More info → Run anyway**.
+
+**Portable ZIP:** extract the entire archive to a writable folder (do not run from inside the zip) and run `Saturn.exe`.
+
+1. Open the invite link sent by your administrator (`https://<host>/s/<token>` or `saturn://v1?sub=…`). Windows hands `saturn://` links to Saturn through `"Saturn.exe" --import "%1"`; the same flow accepts a pasted share URL or link on the Home/Servers screen. A non-blocking banner confirms the profile is added/updated and its subscription is loaded.
+2. Click the orb to connect. **TUN** mode requests UAC elevation and uses the bundled Wintun driver. Re-opening the same invite updates the existing profile (no duplicate); a revoked link is reported clearly instead of connecting.
 
 Manual imports (`Servers → +`: link, file, subscription, manual) still open the import dialog and work as before.
 

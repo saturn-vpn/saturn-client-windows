@@ -78,13 +78,63 @@ jobs:
       - name: Publish (self-contained win-x64)
         run: .\scripts\publish.ps1
 
-      - name: Package build artifact
+      - name: Build Windows installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 7\ISCC.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            foreach ($rootDir in @(${env:ProgramFiles(x86)}, $env:ProgramFiles) | Where-Object { $_ -and (Test-Path $_) }) {
+              $found = Get-ChildItem (Join-Path $rootDir 'Inno Setup*') -Recurse -Filter ISCC.exe `
+                -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+              if ($found) { $iscc = $found; break }
+            }
+          }
+          if (-not $iscc) { throw 'ISCC.exe not found after installing Inno Setup' }
+          & .\scripts\build-installer.ps1 -Iscc $iscc
+
+      - name: Smoke-test Windows installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = Join-Path $env:RUNNER_TEMP 'saturn-installer-test'
+          $setup = 'artifacts\saturn-client-windows-win-x64-setup.exe'
+          $install = Start-Process -FilePath $setup -Wait -PassThru -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', '/NOICONS', "/DIR=$target"
+          )
+          if ($install.ExitCode -ne 0) { throw "Installer exited with code $($install.ExitCode)" }
+          foreach ($relative in @('Saturn.exe', 'engine\saturn-client.exe', 'engine\wintun.dll')) {
+            $installed = Join-Path $target $relative
+            if (-not (Test-Path $installed)) { throw "Installed file missing: $relative" }
+          }
+          $command = (Get-ItemProperty -Path 'HKCU:\Software\Classes\saturn\shell\open\command' -ErrorAction Stop).'(default)'
+          if ($command -notlike "*$target\Saturn.exe*--import*") { throw "Unexpected saturn:// handler: $command" }
+          $uninstaller = Join-Path $target 'unins000.exe'
+          if (-not (Test-Path $uninstaller)) { throw 'Uninstaller missing' }
+          $uninstall = Start-Process -FilePath $uninstaller -Wait -PassThru -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          )
+          if ($uninstall.ExitCode -ne 0) { throw "Uninstaller exited with code $($uninstall.ExitCode)" }
+          if (Test-Path (Join-Path $target 'Saturn.exe')) { throw 'Uninstaller did not remove Saturn.exe' }
+          if (Test-Path 'HKCU:\Software\Classes\saturn') { throw 'Uninstaller did not remove saturn:// registration' }
+
+      - name: Package build artifacts
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
           $zip = "artifacts\saturn-client-windows-win-x64.zip"
           Compress-Archive -Path publish\* -DestinationPath $zip -Force
-          $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
-          "$hash  saturn-client-windows-win-x64.zip" | Set-Content -Encoding ascii -NoNewline "artifacts\SHA256SUMS.txt"
+          $assets = @($zip, "artifacts\saturn-client-windows-win-x64-setup.exe")
+          $lines = foreach ($asset in $assets) {
+            $hash = (Get-FileHash -Algorithm SHA256 $asset).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path -Leaf $asset)"
+          }
+          $lines | Set-Content -Encoding ascii "artifacts\SHA256SUMS.txt"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -92,6 +142,7 @@ jobs:
           name: saturn-client-windows-win-x64
           path: |
             artifacts/saturn-client-windows-win-x64.zip
+            artifacts/saturn-client-windows-win-x64-setup.exe
             artifacts/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -128,9 +179,9 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/SHA256SUMS.txt --clobber
+            gh release upload "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/saturn-client-windows-win-x64-setup.exe artifacts/SHA256SUMS.txt --clobber
           else
-            gh release create "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/SHA256SUMS.txt \
+            gh release create "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/saturn-client-windows-win-x64-setup.exe artifacts/SHA256SUMS.txt \
               --target "$SHA" \
               --title "Windows build ${{ github.run_number }}" \
               --prerelease \
@@ -147,10 +198,10 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/SHA256SUMS.txt --clobber
+            gh release upload "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/saturn-client-windows-win-x64-setup.exe artifacts/SHA256SUMS.txt --clobber
             gh release edit "$TAG" --title "Saturn for Windows $TAG" --latest
           else
-            gh release create "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/SHA256SUMS.txt \
+            gh release create "$TAG" artifacts/saturn-client-windows-win-x64.zip artifacts/saturn-client-windows-win-x64-setup.exe artifacts/SHA256SUMS.txt \
               --target "$SHA" \
               --title "Saturn for Windows $TAG" \
               --latest \
