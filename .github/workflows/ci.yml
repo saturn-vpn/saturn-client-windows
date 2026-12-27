@@ -41,19 +41,27 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Download Saturn server v1.0.0 for engine tests
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          archive="saturn-windows-x86_64-v1.0.0.tar.gz"
-          base="https://github.com/sartun-vpn/saturn/releases/download/v1.0.0"
-          mkdir -p "$RUNNER_TEMP/saturn-win"
-          curl -fsSL -o "$RUNNER_TEMP/$archive" "$base/$archive"
-          curl -fsSL -o "$RUNNER_TEMP/SHA256SUMS.txt" "$base/SHA256SUMS.txt"
-          (cd "$RUNNER_TEMP" && grep -F "$archive" SHA256SUMS.txt | sha256sum -c -)
-          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/saturn-win"
-          server="$(find "$RUNNER_TEMP/saturn-win" -type f -name saturn-server.exe -print -quit)"
-          test -n "$server"
-          cp "$server" third_party/saturn/saturn-server.exe
+          $ErrorActionPreference = 'Stop'
+          $archive = 'saturn-windows-x86_64-v1.0.0.tar.gz'
+          $base = 'https://github.com/sartun-vpn/saturn/releases/download/v1.0.0'
+          $temp = Join-Path $env:RUNNER_TEMP 'saturn-win'
+          New-Item -ItemType Directory -Force -Path $temp | Out-Null
+          $archivePath = Join-Path $env:RUNNER_TEMP $archive
+          $sumsPath = Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt'
+          Invoke-WebRequest -Uri "$base/$archive" -OutFile $archivePath -UseBasicParsing
+          Invoke-WebRequest -Uri "$base/SHA256SUMS.txt" -OutFile $sumsPath -UseBasicParsing
+          $line = Get-Content $sumsPath | Where-Object { $_ -match "\s$([regex]::Escape($archive))$" } | Select-Object -First 1
+          if (-not $line) { throw "SHA256SUMS.txt has no entry for $archive" }
+          $expected = ($line -split '\s+')[0].ToLowerInvariant()
+          $actual = (Get-FileHash -Algorithm SHA256 $archivePath).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "SHA-256 mismatch for $archive" }
+          & tar.exe -xzf $archivePath -C $temp
+          if ($LASTEXITCODE -ne 0) { throw 'tar.exe failed to extract Saturn archive' }
+          $server = Get-ChildItem $temp -Recurse -Filter 'saturn-server.exe' | Select-Object -First 1
+          if (-not $server) { throw 'saturn-server.exe not found in Saturn archive' }
+          Copy-Item $server.FullName 'third_party/saturn/saturn-server.exe' -Force
 
       - name: Build Windows app (WPF)
         run: dotnet build src\Saturn.App\Saturn.App.csproj -c Release --nologo
