@@ -40,6 +40,21 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Download Saturn server v1.0.0 for engine tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="saturn-windows-x86_64-v1.0.0.tar.gz"
+          base="https://github.com/sartun-vpn/saturn/releases/download/v1.0.0"
+          mkdir -p "$RUNNER_TEMP/saturn-win"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "$base/$archive"
+          curl -fsSL -o "$RUNNER_TEMP/SHA256SUMS.txt" "$base/SHA256SUMS.txt"
+          (cd "$RUNNER_TEMP" && grep -F "$archive" SHA256SUMS.txt | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/saturn-win"
+          server="$(find "$RUNNER_TEMP/saturn-win" -type f -name saturn-server.exe -print -quit)"
+          test -n "$server"
+          cp "$server" third_party/saturn/saturn-server.exe
+
       - name: Build Windows app (WPF)
         run: dotnet build src\Saturn.App\Saturn.App.csproj -c Release --nologo
 

@@ -27,6 +27,9 @@
              Link="engine\saturn-client.exe" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\third_party\saturn\wintun.dll"
              Link="engine\wintun.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\third_party\saturn\saturn-server.exe"
+             Link="engine\saturn-server.exe" CopyToOutputDirectory="PreserveNewest"
+             Condition="Exists('..\..\third_party\saturn\saturn-server.exe') And !Exists('..\..\..\saturn\target\release\saturn-server.exe')" />
     <Content Include="..\..\..\saturn\target\release\saturn-server.exe"
              Link="engine\saturn-server.exe" CopyToOutputDirectory="PreserveNewest"
              Condition="Exists('..\..\..\saturn\target\release\saturn-server.exe')" />
