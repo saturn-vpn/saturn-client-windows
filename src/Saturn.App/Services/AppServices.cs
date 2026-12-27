@@ -31,10 +31,7 @@ public static class AppServices
     {
         // SATURN_HOME lets portable/automation runs redirect all user data (settings, profiles,
         // logs) to a disposable directory without touching the real %LocalAppData%\Saturn.
-        var rootOverride = Environment.GetEnvironmentVariable("SATURN_HOME");
-        var root = !string.IsNullOrWhiteSpace(rootOverride)
-            ? rootOverride
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Saturn");
+        var root = WindowsDataRoot.ResolveFromEnvironment();
         var bundledEngineDirectory = Path.Combine(AppContext.BaseDirectory, "engine");
         Paths = new AppPaths(root, bundledEngineDirectory);
         Paths.EnsureRoot();

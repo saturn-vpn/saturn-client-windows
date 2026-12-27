@@ -109,6 +109,18 @@
                     </ContentControl.RenderTransform>
                 </ContentControl>
 
+                <!-- Non-blocking invite/import status; fades out automatically and never blocks the orb. -->
+                <Border x:Name="StatusBanner" Grid.Row="1" Panel.ZIndex="10"
+                        VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="420"
+                        Margin="20,2,20,0" Padding="14,9" CornerRadius="14"
+                        Background="{DynamicResource GlassSurfaceStrong}" BorderThickness="1"
+                        BorderBrush="{DynamicResource Success}" Visibility="Collapsed"
+                        IsHitTestVisible="False">
+                    <TextBlock x:Name="StatusBannerText" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                </Border>
+
                 <!-- Row 2: Floating bottom navigation dock with GPU-gliding active pill (borderless) -->
                 <Border Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Width="356" Height="56" CornerRadius="28" Padding="8,6"

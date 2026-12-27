@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Windows.Threading;
 using Saturn.App.Dialogs;
 using Saturn.App.Services;
+using Saturn.AppLogic;
 using Saturn.Core.Models;
 using Saturn.Core.Toml;
 using Saturn.Core.Utils;
@@ -80,7 +81,7 @@ public partial class App : Application
         AppServices.Connection.RecoverStaleSession();
         try
         {
-            if (settings.RegisterTtProtocol) AppServices.Protocol.Register();
+            if (settings.RegisterSaturnProtocol) AppServices.Protocol.Register();
             else AppServices.Protocol.Unregister();
         }
         catch (Exception ex)
@@ -160,15 +161,6 @@ public partial class App : Application
                 return;
             }
 
-            var import = FindArg(args, "--import");
-            if (!string.IsNullOrWhiteSpace(import))
-            {
-                var text = import;
-                if (File.Exists(import)) text = File.ReadAllText(import);
-                var result = AppServices.Dialogs.ImportConfig(text);
-                if (result != null) await AppServices.Main.Servers.ApplyImportAsync(result);
-            }
-
             var modeArg = FindArg(args, "--mode");
             if (string.Equals(modeArg, "tun", StringComparison.OrdinalIgnoreCase))
             {
@@ -176,22 +168,34 @@ public partial class App : Application
                 AppServices.State.SaveSettings();
             }
 
-            var connect = FindArg(args, "--connect-profile");
-            Profile? profile = null;
-            if (Guid.TryParse(connect, out var id)) profile = AppServices.State.FindProfile(id);
-            if (profile == null && AppServices.State.Settings.AutoConnect)
+            var import = FindArg(args, "--import");
+            var importHandled = !string.IsNullOrWhiteSpace(import);
+            if (importHandled)
             {
-                var autoId = AppServices.State.Settings.AutoConnectProfileId;
-                profile = autoId != null
-                    ? AppServices.State.FindProfile(autoId.Value)
-                    : AppServices.State.SelectedProfile;
+                // Invite links, share URLs, subscription JSON and files are imported silently:
+                // the profile is selected, the dashboard is shown, and the user only presses Connect.
+                await ImportInviteAsync(import!, "Startup import");
             }
 
-            if (profile != null)
+            var connect = FindArg(args, "--connect-profile");
+            Profile? profile = null;
+            if (!importHandled)
             {
-                AppServices.State.SelectProfile(profile);
-                AppServices.Main.Dashboard.NotifyProfileChanged();
-                if (import == null) await AppServices.Main.Dashboard.ConnectProfileAsync(profile);
+                if (Guid.TryParse(connect, out var id)) profile = AppServices.State.FindProfile(id);
+                if (profile == null && AppServices.State.Settings.AutoConnect)
+                {
+                    var autoId = AppServices.State.Settings.AutoConnectProfileId;
+                    profile = autoId != null
+                        ? AppServices.State.FindProfile(autoId.Value)
+                        : AppServices.State.SelectedProfile;
+                }
+
+                if (profile != null)
+                {
+                    AppServices.State.SelectProfile(profile);
+                    AppServices.Main.Dashboard.NotifyProfileChanged();
+                    await AppServices.Main.Dashboard.ConnectProfileAsync(profile);
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(screenshot))
@@ -381,27 +385,65 @@ public partial class App : Application
     {
         var window = Current.MainWindow;
         if (window is MainWindow main) main.ShowFromTray();
-        var import = FindArg(args, "--import");
-        if (!string.IsNullOrWhiteSpace(import))
+        _ = HandleSecondInstanceAsync(args);
+    }
+
+    private static async Task HandleSecondInstanceAsync(string[] args)
+    {
+        try
         {
-            try
+            var import = FindArg(args, "--import");
+            if (!string.IsNullOrWhiteSpace(import))
             {
-                var text = import;
-                if (File.Exists(import)) text = File.ReadAllText(import);
-                var result = AppServices.Dialogs.ImportConfig(text);
-                if (result != null) _ = AppServices.Main.Servers.ApplyImportAsync(result);
+                await ImportInviteAsync(import, "Invite link");
+                _ = AppServices.Main.AutoRefreshSubscriptionsAsync();
+                return;
             }
-            catch (Exception ex)
+            var connect = FindArg(args, "--connect-profile");
+            if (Guid.TryParse(connect, out var id))
             {
-                AppServices.Dialogs.Info("Import error", ex.Message);
+                var profile = AppServices.State.FindProfile(id);
+                if (profile != null) await AppServices.Main.Dashboard.ConnectProfileAsync(profile);
             }
         }
-        var connect = FindArg(args, "--connect-profile");
-        if (Guid.TryParse(connect, out var id))
+        catch (Exception ex)
         {
-            var profile = AppServices.State.FindProfile(id);
-            if (profile != null) _ = AppServices.Main.Dashboard.ConnectProfileAsync(profile);
+            AppLog.Error("app", "Second instance command failed", ex);
+            (Current.MainWindow as MainWindow)?.ShowStatus("Action failed: " + ex.Message, error: true);
         }
+    }
+
+    /// <summary>
+    /// Imports a deep link, https://.../s/... share URL, subscription JSON or file through the shared
+    /// InviteFlow. Shows a non-blocking status banner and lands on the dashboard with the profile selected.
+    /// </summary>
+    internal static async Task<InviteResult?> ImportInviteAsync(string rawArgument, string source)
+    {
+        InviteResult? result = null;
+        try
+        {
+            var text = rawArgument;
+            if (File.Exists(rawArgument)) text = await File.ReadAllTextAsync(rawArgument);
+            result = await AppServices.Connection.Invites.HandleAsync(text);
+            if (result.ProfileSaved && result.Import?.Mode is { } mode)
+            {
+                AppServices.State.Settings.Mode = mode;
+                AppServices.State.SaveSettings();
+            }
+            AppServices.Main.Servers.Reload();
+            AppServices.Main.Dashboard.NotifyProfileChanged();
+            if (result.ProfileSaved) AppServices.Main.Navigate("dashboard");
+            if (Current.MainWindow is MainWindow window)
+                window.ShowInviteStatus(result);
+            AppLog.Info("invite", $"{source}: {result.Message}" +
+                                   (result.Error is { Length: > 0 } error ? " — " + error : ""));
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("invite", source + " import failed", ex);
+            (Current.MainWindow as MainWindow)?.ShowStatus("Import failed: " + ex.Message, error: true);
+        }
+        return result;
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

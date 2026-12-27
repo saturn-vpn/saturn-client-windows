@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\shared\src\Saturn.Core\Saturn.Core.csproj" />
     <ProjectReference Include="..\..\shared\src\Saturn.Engine\Saturn.Engine.csproj" />
+    <ProjectReference Include="..\..\shared\src\Saturn.AppLogic\Saturn.AppLogic.csproj" />
     <ProjectReference Include="..\..\src\Saturn.Platform.Windows\Saturn.Platform.Windows.csproj" />
   </ItemGroup>
 

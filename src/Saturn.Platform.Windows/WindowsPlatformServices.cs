@@ -95,6 +95,10 @@ public sealed class WindowsProtocolService(IPrivilegeService privileges) : IUrlP
 
     public bool IsRegistered() => Schemes.All(IsSchemeRegistered);
 
+    /// <summary>Command line registered for saturn:// links; %1 is substituted by Windows with the full URI.</summary>
+    public static string BuildOpenCommand(string executablePath) =>
+        $"\"{executablePath}\" --import \"%1\"";
+
     public void Register()
     {
         foreach (var scheme in Schemes)
@@ -106,7 +110,7 @@ public sealed class WindowsProtocolService(IPrivilegeService privileges) : IUrlP
             using var icon = root.CreateSubKey("DefaultIcon");
             icon?.SetValue(null, $"\"{privileges.ExecutablePath}\",0");
             using var command = root.CreateSubKey(@"shell\open\command");
-            command?.SetValue(null, $"\"{privileges.ExecutablePath}\" --import \"%1\"");
+            command?.SetValue(null, BuildOpenCommand(privileges.ExecutablePath));
         }
     }
 

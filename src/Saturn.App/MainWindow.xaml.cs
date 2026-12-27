@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Saturn.App.Services;
+using Saturn.AppLogic;
 using Saturn.Core.Models;
 using Saturn.Presentation.ViewModels;
 
@@ -18,6 +19,7 @@ public partial class MainWindow : Window
     private static readonly string[] TabKeys = ["dashboard", "servers", "routing", "logs", "settings"];
     private bool _forceClose;
     private string _activeNavKey = "dashboard";
+    private DispatcherTimer? _statusTimer;
 
     public MainWindow()
     {
@@ -179,6 +181,52 @@ public partial class MainWindow : Window
     {
         ShowInTaskbar = false;
         Hide();
+    }
+
+    /// <summary>Shows a non-blocking banner above the page; it disappears automatically.</summary>
+    public void ShowStatus(string message, bool error = false, bool warning = false)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return;
+        StatusBannerText.Text = message;
+        StatusBanner.BorderBrush = (Brush)FindResource(error ? "Danger" : warning ? "Warning" : "Success");
+        StatusBanner.Visibility = Visibility.Visible;
+        _statusTimer?.Stop();
+        _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(error ? 8 : 6) };
+        _statusTimer.Tick += (_, _) =>
+        {
+            _statusTimer?.Stop();
+            StatusBanner.Visibility = Visibility.Collapsed;
+        };
+        _statusTimer.Start();
+    }
+
+    public void ShowInviteStatus(InviteResult result)
+    {
+        var name = string.IsNullOrWhiteSpace(result.Profile?.Name) ? "Profile" : result.Profile!.Name;
+        if (!result.ProfileSaved)
+        {
+            ShowStatus("Import failed: " + (result.Error ?? result.Message), error: true);
+            return;
+        }
+        if (result.Revoked)
+        {
+            ShowStatus($"Link revoked. \"{name}\" was kept, but connecting is blocked until a new link is added. {result.Error}",
+                error: true);
+            return;
+        }
+        if (result.Error != null)
+        {
+            ShowStatus($"\"{name}\" was saved, but the link could not be loaded yet. {result.Error}", error: true);
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(result.Warning))
+        {
+            ShowStatus($"\"{name}\" updated. {result.Warning}", warning: true);
+            return;
+        }
+        var verb = result.Created ? "added" : "updated";
+        var subscription = result.SubscriptionRefreshed ? " Subscription loaded." : "";
+        ShowStatus($"\"{name}\" {verb}.{subscription} Press Connect.", error: false);
     }
 
     public void ForceClose()
