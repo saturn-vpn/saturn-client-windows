@@ -27,7 +27,7 @@ if (Test-Path $localExe) {
 
 $tag = if ($Version.StartsWith("v")) { $Version } else { "v$Version" }
 $asset = "saturn-windows-x86_64-$tag.tar.gz"
-$releaseBase = "https://github.com/sartun-vpn/saturn/releases/download/$tag"
+$releaseBase = "https://github.com/saturn-vpn/saturn/releases/download/$tag"
 $url = "$releaseBase/$asset"
 $sumsUrl = "$releaseBase/SHA256SUMS.txt"
 $tempRoot = Join-Path ([IO.Path]::GetTempPath()) ("saturn-fetch-" + [Guid]::NewGuid().ToString("N"))
