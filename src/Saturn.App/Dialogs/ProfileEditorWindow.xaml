@@ -61,7 +61,24 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,8,0">
                             <TextBlock Text="TLS SNI" Style="{StaticResource FieldLabel}" />
-                            <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding Sni, UpdateSourceTrigger=PropertyChanged}" />
+                            <Grid>
+                                <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding Sni, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{Binding SniPlaceholder}" Margin="13,0,13,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Sni}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Sni}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
                             <TextBlock Text="Transport" Style="{StaticResource FieldLabel}" />

@@ -34,6 +34,7 @@
             <conv:EqualToBoolConverter x:Key="EqualToBool" />
             <conv:PositiveIntToVisibilityConverter x:Key="PositiveIntToVisibility" />
             <conv:RuleActionToGlyphConverter x:Key="RuleActionToGlyph" />
+            <conv:ReferenceEqualsConverter x:Key="ReferenceEquals" />
 
             <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                 <views:DashboardView />

@@ -15,6 +15,33 @@ internal static class TestUtil
         return port;
     }
 
+    public static int FreeUdpPort()
+    {
+        using var udp = new System.Net.Sockets.UdpClient(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0));
+        return ((System.Net.IPEndPoint)udp.Client.LocalEndPoint!).Port;
+    }
+
+    public static int FreeTcpAndUdpPort()
+    {
+        for (var attempt = 0; attempt < 32; attempt++)
+        {
+            var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            listener.Start();
+            var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            listener.Stop();
+            try
+            {
+                using var udp = new System.Net.Sockets.UdpClient(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, port));
+                return port;
+            }
+            catch (System.Net.Sockets.SocketException)
+            {
+                // Port was busy for UDP; retry with another ephemeral port.
+            }
+        }
+        return FreeUdpPort();
+    }
+
     public static string SelfSignedPem()
     {
         using var rsa = RSA.Create(2048);

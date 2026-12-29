@@ -165,6 +165,105 @@
                             </StackPanel>
                         </Button>
                     </WrapPanel>
+
+                    <StackPanel Margin="0,12,0,0">
+                        <TextBlock Text="Test route" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="72" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Margin="0,0,6,0">
+                                <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
+                                         Text="{Binding TestHost, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="Host or IP (e.g. example.com)" Margin="10,0,10,0"
+                                           VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TestHost}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding TestHost}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <Grid Grid.Column="1">
+                                <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
+                                         HorizontalContentAlignment="Center"
+                                         Text="{Binding TestPort, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="443" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TestPort}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding TestPort}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Grid>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Margin="0,0,6,0">
+                                <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
+                                         Text="{Binding TestProcess, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="Process (optional)" Margin="10,0,10,0"
+                                           VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TestProcess}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding TestProcess}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" MinHeight="34"
+                                      Margin="0,0,6,0" SelectedIndex="{Binding TestProtocolIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="Any" />
+                                <ComboBoxItem Content="TCP" />
+                                <ComboBoxItem Content="UDP" />
+                            </ComboBox>
+                            <Button Grid.Column="2" Style="{StaticResource ChipButton}" Padding="12,7"
+                                    Command="{Binding TestCommand}">
+                                <TextBlock Text="Test" FontSize="11.5" FontWeight="SemiBold" />
+                            </Button>
+                        </Grid>
+                        <Border Style="{StaticResource SoftCard}" Padding="10,8" Margin="0,8,0,0"
+                                Background="{Binding TestAction, Converter={StaticResource RuleActionToSoftBrush}}"
+                                Visibility="{Binding HasTestResult, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding TestActionText}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{Binding TestAction, Converter={StaticResource RuleActionToBrush}}" />
+                                <TextBlock Text="{Binding TestRuleText}" Style="{StaticResource Muted}" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
             </Expander>
         </StackPanel>

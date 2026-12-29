@@ -112,7 +112,8 @@
                                TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320"
                                HorizontalAlignment="Center" Margin="0,4,0,0" />
                     <Button Cursor="Hand" Margin="0,12,0,0" Click="PasteLink_Click"
-                            Background="Transparent" BorderThickness="0" HorizontalAlignment="Center">
+                            Background="Transparent" BorderThickness="0" HorizontalAlignment="Center"
+                            ToolTip="{x:Static pres:UiContract+Texts.AddServerHint}">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="20" Padding="18,10"
@@ -120,7 +121,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE77F;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                                    Foreground="{DynamicResource Primary}" VerticalAlignment="Center" />
-                                        <TextBlock Text="Paste saturn:// link" FontSize="13" FontWeight="SemiBold"
+                                        <TextBlock Text="{x:Static pres:UiContract+Texts.PasteLink}" FontSize="13" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextPrimary}" Margin="8,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Border>

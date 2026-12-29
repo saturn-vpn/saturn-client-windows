@@ -16,7 +16,6 @@ namespace Saturn.App;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] TabKeys = ["dashboard", "servers", "routing", "logs", "settings"];
     private bool _forceClose;
     private string _activeNavKey = "dashboard";
     private DispatcherTimer? _statusTimer;
@@ -42,6 +41,7 @@ public partial class MainWindow : Window
 
         UpdateThemeGlyph();
         SyncDockState(animate: false);
+        DockTrack.SizeChanged += (_, _) => SyncDockState(animate: false);
         SourceInitialized += OnSourceInitialized;
         StateChanged += OnStateChanged;
         Closing += OnClosing;
@@ -96,13 +96,17 @@ public partial class MainWindow : Window
 
     private void SyncDockState(bool animate)
     {
-        var key = AppServices.Main.CurrentNav.Key;
+        var navItems = AppServices.Main.NavItems;
+        var current = AppServices.Main.CurrentNav;
+        var key = current.Key;
         HeaderTitle.Text = key == "dashboard" ? "Saturn" : AppServices.Main.CurrentTitle;
 
-        var index = Math.Max(0, Array.IndexOf(TabKeys, key));
+        var count = Math.Max(1, navItems.Count);
+        var index = Math.Max(0, navItems.IndexOf(current));
         var trackWidth = DockTrack.ActualWidth > 0 ? DockTrack.ActualWidth : 340.0;
-        var slotWidth = trackWidth / TabKeys.Length;
-        var targetX = index * slotWidth;
+        var slotWidth = trackWidth / count;
+        var pillWidth = DockActivePill.Width > 0 ? DockActivePill.Width : 56.0;
+        var targetX = index * slotWidth + (slotWidth - pillWidth) * 0.5;
 
         if (animate && IsLoaded)
         {
@@ -117,11 +121,6 @@ public partial class MainWindow : Window
             DockPillShift.BeginAnimation(TranslateTransform.XProperty, null);
             DockPillShift.X = targetX;
         }
-
-        var muted = (Brush?)TryFindResource("TextMuted") ?? Brushes.Gray;
-        Button[] buttons = [TabDashboard, TabServers, TabRouting, TabLogs, TabSettings];
-        for (var i = 0; i < buttons.Length; i++)
-            buttons[i].Foreground = i == index ? Brushes.White : muted;
     }
 
     private void UpdateThemeGlyph()
@@ -263,8 +262,7 @@ public partial class MainWindow : Window
     {
         if (_forceClose || App.Exiting || !AppServices.State.Settings.CloseToTray)
         {
-            AppServices.State.Settings.WindowWidth = ActualWidth;
-            AppServices.State.Settings.WindowHeight = ActualHeight;
+            App.SaveWindowBounds(this);
             AppServices.State.SaveSettings();
             return;
         }

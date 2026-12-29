@@ -23,7 +23,7 @@
 
 # Saturn for Windows
 
-A modern, minimal open-source VPN client for Windows built with **WPF** and **.NET 10**. Powered by the portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) core (`shared/` submodule) and the bundled upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine 1.0.0 (Apache-2.0).
+A modern, minimal open-source VPN client for Windows built with **WPF** and **.NET 10**. Powered by the portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) core (`shared/` submodule) and the bundled upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine 1.0.0 (MIT).
 
 ## Features
 
@@ -110,4 +110,4 @@ Data is stored under `%LocalAppData%\Saturn`. Override the root with `SATURN_HOM
 
 ## Attribution & License
 
-Application source code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (1.0.0, Saturn VPN Contributors / Saturn) is licensed under **Apache-2.0**, and **Wintun** uses its WireGuard license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Application source code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (1.0.0, Saturn VPN Contributors / Saturn) is licensed under the **MIT License**, and **Wintun** uses its WireGuard license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

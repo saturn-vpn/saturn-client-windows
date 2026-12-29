@@ -17,7 +17,10 @@ public partial class ImportWindow : Window
         _viewModel = new ImportViewModel(initialText, clipboard);
         DataContext = _viewModel;
         SourceInitialized += (_, _) => WindowTheme.Apply(this);
-        if (subscriptionMode) _viewModel.Text = "https://";
+        if (subscriptionMode)
+        {
+            Loaded += (_, _) => InputTextBox.Focus();
+        }
     }
 
     public ImportResult? Result => _viewModel.Result;

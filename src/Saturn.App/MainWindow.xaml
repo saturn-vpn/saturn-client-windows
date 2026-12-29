@@ -126,17 +126,9 @@
                         Width="356" Height="56" CornerRadius="28" Padding="8,6"
                         Background="{DynamicResource RailBackground}" BorderThickness="0">
                     <Grid x:Name="DockTrack" ClipToBounds="False">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Smooth sliding active pill indicator (68px wide slot) -->
-                        <Border x:Name="DockActivePill" Grid.Column="0" Width="56" Height="42"
-                                CornerRadius="21" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        <!-- Smooth sliding active pill indicator -->
+                        <Border x:Name="DockActivePill" Width="56" Height="42"
+                                CornerRadius="21" HorizontalAlignment="Left" VerticalAlignment="Center"
                                 UseLayoutRounding="False" SnapsToDevicePixels="False"
                                 Background="{DynamicResource AccentGradient}" IsHitTestVisible="False">
                             <Border.RenderTransform>
@@ -144,16 +136,35 @@
                             </Border.RenderTransform>
                         </Border>
 
-                        <Button x:Name="TabDashboard" Grid.Column="0" Style="{StaticResource DockTabButton}"
-                                Content="&#xE80F;" Foreground="White" Tag="dashboard" Click="DockTab_Click" ToolTip="Home" />
-                        <Button x:Name="TabServers" Grid.Column="1" Style="{StaticResource DockTabButton}"
-                                Content="&#xE968;" Tag="servers" Click="DockTab_Click" ToolTip="Servers" />
-                        <Button x:Name="TabRouting" Grid.Column="2" Style="{StaticResource DockTabButton}"
-                                Content="&#xE9D5;" Tag="routing" Click="DockTab_Click" ToolTip="Routing" />
-                        <Button x:Name="TabLogs" Grid.Column="3" Style="{StaticResource DockTabButton}"
-                                Content="&#xE8A5;" Tag="logs" Click="DockTab_Click" ToolTip="Logs" />
-                        <Button x:Name="TabSettings" Grid.Column="4" Style="{StaticResource DockTabButton}"
-                                Content="&#xE713;" Tag="settings" Click="DockTab_Click" ToolTip="Settings" />
+                        <ItemsControl x:Name="DockItems" ItemsSource="{Binding NavItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Glyph}" Tag="{Binding Key}" ToolTip="{Binding Title}"
+                                            Click="DockTab_Click">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource DockTabButton}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Value="True">
+                                                        <DataTrigger.Binding>
+                                                            <MultiBinding Converter="{StaticResource ReferenceEquals}">
+                                                                <Binding />
+                                                                <Binding Path="DataContext.CurrentNav" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                            </MultiBinding>
+                                                        </DataTrigger.Binding>
+                                                        <Setter Property="Foreground" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </Grid>
                 </Border>
             </Grid>

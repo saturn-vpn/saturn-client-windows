@@ -18,6 +18,7 @@ public partial class App : Application
     public static bool Exiting { get; private set; }
 
     private static Mutex? _mutex;
+    private static bool _ownsMutex;
     private static string _pipeName = "Saturn";
     private static CancellationTokenSource? _pipeCts;
 
@@ -27,6 +28,33 @@ public partial class App : Application
         System.Windows.Media.Animation.Timeline.DesiredFrameRateProperty.OverrideMetadata(
             typeof(System.Windows.Media.Animation.Timeline),
             new FrameworkPropertyMetadata { DefaultValue = 120 });
+
+        var userName = Environment.UserName;
+        // SATURN_INSTANCE isolates automation/secondary profiles from the normal single-instance mutex.
+        var instanceSuffix = Environment.GetEnvironmentVariable("SATURN_INSTANCE");
+        var instanceId = string.IsNullOrWhiteSpace(instanceSuffix) ? userName : userName + "." + instanceSuffix.Trim();
+        _pipeName = "Saturn." + instanceId;
+        var mutexName = @"Local\Saturn." + instanceId;
+        _mutex = new Mutex(false, mutexName);
+        var waitMs = e.Args.Contains("--elevated", StringComparer.OrdinalIgnoreCase) ? 8000 : 0;
+        try
+        {
+            _ownsMutex = _mutex.WaitOne(waitMs);
+        }
+        catch (AbandonedMutexException)
+        {
+            _ownsMutex = true;
+        }
+
+        if (!_ownsMutex)
+        {
+            SendToRunningInstance(e.Args);
+            _mutex.Dispose();
+            _mutex = null;
+            Shutdown(0);
+            return;
+        }
+
         AppServices.Initialize();
         var settings = AppServices.State.Settings;
         AppLog.MinimumLevel = settings.LogLevel switch
@@ -52,31 +80,6 @@ public partial class App : Application
         };
 
         ThemeManager.Apply(settings.Theme);
-
-        var userName = Environment.UserName;
-        // SATURN_INSTANCE isolates automation/secondary profiles from the normal single-instance mutex.
-        var instanceSuffix = Environment.GetEnvironmentVariable("SATURN_INSTANCE");
-        var instanceId = string.IsNullOrWhiteSpace(instanceSuffix) ? userName : userName + "." + instanceSuffix.Trim();
-        _pipeName = "Saturn." + instanceId;
-        var mutexName = @"Local\Saturn." + instanceId;
-        _mutex = new Mutex(false, mutexName);
-        var waitMs = e.Args.Contains("--elevated", StringComparer.OrdinalIgnoreCase) ? 8000 : 0;
-        bool isFirst;
-        try
-        {
-            isFirst = _mutex.WaitOne(waitMs);
-        }
-        catch (AbandonedMutexException)
-        {
-            isFirst = true;
-        }
-
-        if (!isFirst)
-        {
-            SendToRunningInstance(e.Args);
-            Shutdown(0);
-            return;
-        }
 
         AppServices.Connection.RecoverStaleSession();
         try
@@ -276,7 +279,7 @@ public partial class App : Application
             case "profile":
             {
                 var profile = AppServices.State.SelectedProfile;
-                return new ProfileEditorWindow(profile, "Server settings");
+                return new ProfileEditorWindow(profile, "Server settings", AppServices.Presentation.Clipboard);
             }
             case "import":
             {
@@ -457,15 +460,45 @@ public partial class App : Application
         catch { /* ignore */ }
     }
 
+    internal static void SaveWindowBounds(Window? window)
+    {
+        double width = 430;
+        double height = 780;
+        if (window != null)
+        {
+            if (window.WindowState == WindowState.Normal)
+            {
+                var w = window.ActualWidth > 0 ? window.ActualWidth : window.Width;
+                var h = window.ActualHeight > 0 ? window.ActualHeight : window.Height;
+                if (w > 0 && h > 0 && !double.IsNaN(w) && !double.IsNaN(h))
+                {
+                    width = Math.Max(window.MinWidth, w);
+                    height = Math.Max(window.MinHeight, h);
+                }
+            }
+            else if (!window.RestoreBounds.IsEmpty && window.RestoreBounds.Width > 0 && window.RestoreBounds.Height > 0)
+            {
+                width = Math.Max(window.MinWidth, window.RestoreBounds.Width);
+                height = Math.Max(window.MinHeight, window.RestoreBounds.Height);
+            }
+        }
+        AppServices.State.Settings.WindowWidth = width;
+        AppServices.State.Settings.WindowHeight = height;
+    }
+
     public static async Task RequestExitAsync()
     {
         if (Exiting) return;
         Exiting = true;
+        if (!_ownsMutex)
+        {
+            Current.Shutdown();
+            return;
+        }
         try { await AppServices.Connection.DisconnectAsync(); } catch { /* ignore */ }
         try
         {
-            AppServices.State.Settings.WindowWidth = Current.MainWindow?.ActualWidth ?? 1180;
-            AppServices.State.Settings.WindowHeight = Current.MainWindow?.ActualHeight ?? 760;
+            SaveWindowBounds(Current.MainWindow);
             AppServices.State.SaveSettings();
             AppServices.State.SaveProfiles();
         }
@@ -478,16 +511,24 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         Exiting = true;
-        try { Task.Run(() => AppServices.Connection.DisconnectAsync()).Wait(TimeSpan.FromSeconds(3)); } catch { /* ignore */ }
-        try { AppServices.Tray?.Dispose(); } catch { /* ignore */ }
-        try { AppServices.Main?.Dispose(); } catch { /* ignore */ }
+        if (_ownsMutex)
+        {
+            try { Task.Run(() => AppServices.Connection.DisconnectAsync()).Wait(TimeSpan.FromSeconds(3)); } catch { /* ignore */ }
+            try { AppServices.Tray?.Dispose(); } catch { /* ignore */ }
+            try { AppServices.Main?.Dispose(); } catch { /* ignore */ }
+        }
         try { _pipeCts?.Cancel(); } catch { /* ignore */ }
         try
         {
             if (_mutex != null)
             {
-                _mutex.ReleaseMutex();
+                if (_ownsMutex)
+                {
+                    _mutex.ReleaseMutex();
+                    _ownsMutex = false;
+                }
                 _mutex.Dispose();
+                _mutex = null;
             }
         }
         catch { /* ignore */ }

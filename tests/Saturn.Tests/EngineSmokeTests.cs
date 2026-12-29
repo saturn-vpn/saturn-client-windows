@@ -49,7 +49,7 @@ public class EngineSmokeTests
         Directory.CreateDirectory(dir);
         var (devPriv, devPub) = Ed25519.GenerateKeyPair();
         var (srvPriv, _) = Ed25519.GenerateKeyPair();
-        var vpnPort = TestUtil.FreeTcpPort();
+        var vpnPort = TestUtil.FreeTcpAndUdpPort();
         var socksPort = TestUtil.FreeTcpPort();
         var certOut = Path.Combine(dir, "server-cert.der");
         var serverKeyFile = Path.Combine(dir, "server.key");
@@ -89,6 +89,12 @@ public class EngineSmokeTests
             }
         };
         serverProc.Start();
+        var stderrLines = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        serverProc.ErrorDataReceived += (_, args) =>
+        {
+            if (args.Data != null) stderrLines.Enqueue(args.Data);
+        };
+        serverProc.BeginErrorReadLine();
 
         var paths = new AppPaths(dir, engineDir);
         paths.EnsureRoot();
@@ -97,16 +103,17 @@ public class EngineSmokeTests
 
         try
         {
-            // Read pin SHA-256 from server stdout.
+            // Read pin SHA-256 from server stdout under a bounded timeout.
+            using var startupCts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             string? pinHex = null;
             for (var i = 0; i < 40 && pinHex == null; i++)
             {
-                var line = await serverProc.StandardOutput.ReadLineAsync();
+                var line = await serverProc.StandardOutput.ReadLineAsync(startupCts.Token);
                 if (line == null) break;
                 if (line.StartsWith("tls cert sha256: ", StringComparison.OrdinalIgnoreCase))
                     pinHex = line["tls cert sha256: ".Length..].Trim();
             }
-            Assert.NotNull(pinHex);
+            Assert.True(pinHex != null, "Server did not emit TLS pin. Stderr: " + string.Join(Environment.NewLine, stderrLines));
 
             var profile = new Profile
             {
@@ -131,25 +138,26 @@ public class EngineSmokeTests
             await runner.WaitForReadyAsync(TimeSpan.FromSeconds(15));
 
             // Perform SOCKS5 TCP CONNECT to local echo target through saturn-client -> saturn-server.
+            using var ioCts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             using var cli = new TcpClient();
-            await cli.ConnectAsync(IPAddress.Loopback, socksPort);
+            await cli.ConnectAsync(IPAddress.Loopback, socksPort, ioCts.Token);
             var stream = cli.GetStream();
-            await stream.WriteAsync(new byte[] { 5, 1, 0 });
+            await stream.WriteAsync(new byte[] { 5, 1, 0 }, ioCts.Token);
             var greet = new byte[2];
-            await stream.ReadExactlyAsync(greet);
+            await stream.ReadExactlyAsync(greet, ioCts.Token);
             Assert.Equal(new byte[] { 5, 0 }, greet);
 
             var portBytes = BitConverter.GetBytes((ushort)echoPort);
             if (BitConverter.IsLittleEndian) Array.Reverse(portBytes);
-            await stream.WriteAsync(new byte[] { 5, 1, 0, 1, 127, 0, 0, 1, portBytes[0], portBytes[1] });
+            await stream.WriteAsync(new byte[] { 5, 1, 0, 1, 127, 0, 0, 1, portBytes[0], portBytes[1] }, ioCts.Token);
             var rep = new byte[10];
-            await stream.ReadExactlyAsync(rep);
+            await stream.ReadExactlyAsync(rep, ioCts.Token);
             Assert.Equal(0, rep[1]);
 
             var payload = Encoding.UTF8.GetBytes("saturn-v1-windows-e2e-" + expectedTransport);
-            await stream.WriteAsync(payload);
+            await stream.WriteAsync(payload, ioCts.Token);
             var reply = new byte[payload.Length];
-            await stream.ReadExactlyAsync(reply);
+            await stream.ReadExactlyAsync(reply, ioCts.Token);
             Assert.Equal(payload, reply);
             Assert.Equal(expectedTransport, runner.ActiveTransport);
         }

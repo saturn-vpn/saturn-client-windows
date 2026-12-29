@@ -38,7 +38,7 @@
 
                 <StackPanel>
                     <TextBlock Text="Paste data" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource ModernTextBox}" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox x:Name="InputTextBox" Style="{StaticResource ModernTextBox}" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True" Height="176" VerticalContentAlignment="Top" TextWrapping="NoWrap"
                              FontFamily="{DynamicResource MonoFont}" FontSize="11.5" VerticalScrollBarVisibility="Auto"
                              ToolTip="saturn://?… / TOML / https://user:pass@host/subscription" />

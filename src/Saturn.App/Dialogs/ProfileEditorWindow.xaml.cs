@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using Saturn.Core.Models;
+using Saturn.Presentation.Services;
 using Saturn.Presentation.ViewModels;
 
 namespace Saturn.App.Dialogs;
@@ -9,10 +10,10 @@ public partial class ProfileEditorWindow : Window
 {
     private readonly ProfileEditorViewModel _viewModel;
 
-    public ProfileEditorWindow(Profile? existing, string title)
+    public ProfileEditorWindow(Profile? existing, string title, IClipboardService? clipboard = null)
     {
         InitializeComponent();
-        _viewModel = new ProfileEditorViewModel(existing, title);
+        _viewModel = new ProfileEditorViewModel(existing, title, clipboard);
         DataContext = _viewModel;
         SourceInitialized += (_, _) => WindowTheme.Apply(this);
     }

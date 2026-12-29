@@ -63,33 +63,60 @@ public sealed class WindowsPrivilegeService : IPrivilegeService
     }
 }
 
-public sealed class WindowsStartupService(IPrivilegeService privileges) : IStartupService
+public sealed class WindowsStartupService : IStartupService
 {
-    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string DefaultRunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "Saturn";
+    private readonly IPrivilegeService _privileges;
+    private readonly string _runKey;
+
+    public WindowsStartupService(IPrivilegeService privileges)
+        : this(privileges, DefaultRunKey)
+    {
+    }
+
+    internal WindowsStartupService(IPrivilegeService privileges, string runKey)
+    {
+        _privileges = privileges;
+        _runKey = runKey;
+    }
 
     public bool IsSupported => true;
 
     public bool IsEnabled()
     {
-        using var key = Registry.CurrentUser.OpenSubKey(RunKey, false);
+        using var key = Registry.CurrentUser.OpenSubKey(_runKey, false);
         return key?.GetValue(ValueName) is string value && value.Length > 0;
     }
 
     public void SetEnabled(bool enabled)
     {
-        using var key = Registry.CurrentUser.CreateSubKey(RunKey, true);
+        using var key = Registry.CurrentUser.CreateSubKey(_runKey, true);
         if (key == null) return;
         if (enabled)
-            key.SetValue(ValueName, $"\"{privileges.ExecutablePath}\" --autostart --minimized", RegistryValueKind.String);
+            key.SetValue(ValueName, $"\"{_privileges.ExecutablePath}\" --autostart --minimized", RegistryValueKind.String);
         else
             key.DeleteValue(ValueName, false);
     }
 }
 
-public sealed class WindowsProtocolService(IPrivilegeService privileges) : IUrlProtocolService
+public sealed class WindowsProtocolService : IUrlProtocolService
 {
+    private const string DefaultClassesKeyPrefix = @"Software\Classes";
     private static readonly string[] Schemes = ["saturn"];
+    private readonly IPrivilegeService _privileges;
+    private readonly string _classesKeyPrefix;
+
+    public WindowsProtocolService(IPrivilegeService privileges)
+        : this(privileges, DefaultClassesKeyPrefix)
+    {
+    }
+
+    internal WindowsProtocolService(IPrivilegeService privileges, string classesKeyPrefix)
+    {
+        _privileges = privileges;
+        _classesKeyPrefix = classesKeyPrefix.TrimEnd('\\');
+    }
 
     public bool IsSupported => true;
 
@@ -103,14 +130,14 @@ public sealed class WindowsProtocolService(IPrivilegeService privileges) : IUrlP
     {
         foreach (var scheme in Schemes)
         {
-            using var root = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{scheme}", true);
+            using var root = Registry.CurrentUser.CreateSubKey($@"{_classesKeyPrefix}\{scheme}", true);
             if (root == null) continue;
             root.SetValue(null, "URL:Saturn deep link");
             root.SetValue("URL Protocol", "");
             using var icon = root.CreateSubKey("DefaultIcon");
-            icon?.SetValue(null, $"\"{privileges.ExecutablePath}\",0");
+            icon?.SetValue(null, $"\"{_privileges.ExecutablePath}\",0");
             using var command = root.CreateSubKey(@"shell\open\command");
-            command?.SetValue(null, BuildOpenCommand(privileges.ExecutablePath));
+            command?.SetValue(null, BuildOpenCommand(_privileges.ExecutablePath));
         }
     }
 
@@ -119,15 +146,15 @@ public sealed class WindowsProtocolService(IPrivilegeService privileges) : IUrlP
         foreach (var scheme in Schemes)
         {
             if (!IsSchemeRegistered(scheme)) continue;
-            try { Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\{scheme}", false); } catch { /* ignore */ }
+            try { Registry.CurrentUser.DeleteSubKeyTree($@"{_classesKeyPrefix}\{scheme}", false); } catch { /* ignore */ }
         }
     }
 
     private bool IsSchemeRegistered(string scheme)
     {
-        using var key = Registry.CurrentUser.OpenSubKey($@"Software\Classes\{scheme}\shell\open\command", false);
+        using var key = Registry.CurrentUser.OpenSubKey($@"{_classesKeyPrefix}\{scheme}\shell\open\command", false);
         return key?.GetValue(null) is string value &&
-               value.Contains(privileges.ExecutablePath, StringComparison.OrdinalIgnoreCase);
+               value.Contains(_privileges.ExecutablePath, StringComparison.OrdinalIgnoreCase);
     }
 }
 

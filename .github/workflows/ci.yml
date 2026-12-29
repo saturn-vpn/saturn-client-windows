@@ -75,6 +75,10 @@ jobs:
           --logger "trx;LogFileName=windows-tests.trx"
           --results-directory artifacts/test-results
 
+      - name: Remove test-only server binary before publish
+        shell: pwsh
+        run: Remove-Item 'third_party/saturn/saturn-server.exe' -Force -ErrorAction SilentlyContinue
+
       - name: Publish (self-contained win-x64)
         run: .\scripts\publish.ps1
 
@@ -113,6 +117,10 @@ jobs:
             $installed = Join-Path $target $relative
             if (-not (Test-Path $installed)) { throw "Installed file missing: $relative" }
           }
+          foreach ($forbidden in @('engine\saturn-server.exe', 'createdump.exe', 'README.md')) {
+            if (Test-Path (Join-Path $target $forbidden)) { throw "Unexpected file in installer: $forbidden" }
+          }
+          if (Get-ChildItem $target -Recurse -Filter '*.pdb') { throw 'Unexpected .pdb files in installer' }
           $command = (Get-ItemProperty -Path 'HKCU:\Software\Classes\saturn\shell\open\command' -ErrorAction Stop).'(default)'
           if ($command -notlike "*$target\Saturn.exe*--import*") { throw "Unexpected saturn:// handler: $command" }
           $uninstaller = Join-Path $target 'unins000.exe'

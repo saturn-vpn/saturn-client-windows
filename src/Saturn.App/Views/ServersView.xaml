@@ -1,6 +1,7 @@
 <UserControl x:Class="Saturn.App.Views.ServersView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pres="clr-namespace:Saturn.Presentation;assembly=Saturn.Presentation">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -44,7 +45,7 @@
             </Border>
 
             <Button Grid.Column="1" Width="42" Height="42" Cursor="Hand"
-                    Margin="8,0,0,0" Command="{Binding ImportClipboardCommand}" ToolTip="Paste saturn:// link"
+                    Margin="8,0,0,0" Command="{Binding ImportClipboardCommand}" ToolTip="{x:Static pres:UiContract+Texts.PasteLink}"
                     Background="Transparent" BorderThickness="0">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
@@ -186,7 +187,7 @@
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <Button Width="76" Height="76" Cursor="Hand" Command="{Binding ImportClipboardCommand}"
-                        Background="Transparent" BorderThickness="0" ToolTip="Paste saturn:// link">
+                        Background="Transparent" BorderThickness="0" ToolTip="{x:Static pres:UiContract+Texts.PasteLink}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border Width="76" Height="76" CornerRadius="38"

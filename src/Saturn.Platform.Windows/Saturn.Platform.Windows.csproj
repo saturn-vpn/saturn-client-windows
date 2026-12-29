@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Saturn.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\shared\src\Saturn.Core\Saturn.Core.csproj" />
     <ProjectReference Include="..\..\shared\src\Saturn.Engine\Saturn.Engine.csproj" />
   </ItemGroup>

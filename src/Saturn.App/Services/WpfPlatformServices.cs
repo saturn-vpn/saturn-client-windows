@@ -72,7 +72,9 @@ public sealed class WpfShellLauncher : IShellLauncher
 
     public void OpenUrl(string url)
     {
-        try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); } catch { /* ignore */ }
+        if (!Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri)) return;
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return;
+        try { Process.Start(new ProcessStartInfo { FileName = uri.AbsoluteUri, UseShellExecute = true }); } catch { /* ignore */ }
     }
 }
 

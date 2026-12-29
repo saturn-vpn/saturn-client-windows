@@ -14,7 +14,7 @@ public sealed class DialogService(IClipboardService clipboard) : IDialogService
 
     public Profile? EditProfile(Profile? existing, string title = "")
     {
-        var window = new ProfileEditorWindow(existing, title) { Owner = Owner };
+        var window = new ProfileEditorWindow(existing, title, clipboard) { Owner = Owner };
         return window.ShowDialog() == true ? window.Result : null;
     }
 

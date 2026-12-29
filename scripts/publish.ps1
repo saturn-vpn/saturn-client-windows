@@ -20,5 +20,12 @@ if (-not (Test-Path (Join-Path $output "engine\saturn-client.exe"))) {
     throw "Publish finished, but engine\saturn-client.exe is missing. Run scripts\fetch-engine.ps1 and retry."
 }
 
+$forbidden = Get-ChildItem $output -Recurse -File | Where-Object {
+    $_.Name -eq "saturn-server.exe" -or $_.Name -eq "createdump.exe" -or $_.Extension -eq ".pdb"
+}
+if ($forbidden) {
+    throw ("Unexpected files in publish output: " + (($forbidden | ForEach-Object { $_.FullName }) -join ", "))
+}
+
 Write-Host "Done: $output"
 Get-ChildItem $output | Select-Object Name, Length | Format-Table -AutoSize
