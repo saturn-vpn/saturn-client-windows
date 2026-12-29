@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.0.1",
     [string]$OutDir = "$PSScriptRoot\..\third_party\saturn",
     [switch]$Force
 )

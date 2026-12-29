@@ -23,7 +23,7 @@
 
 # Saturn for Windows
 
-A modern, minimal open-source VPN client for Windows built with **WPF** and **.NET 10**. Powered by the portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) core (`shared/` submodule) and the bundled upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine 1.0.0 (MIT).
+A modern, minimal open-source VPN client for Windows built with **WPF** and **.NET 10**. Powered by the portable [saturn-client-shared](https://github.com/saturn-vpn/saturn-client-shared) core (`shared/` submodule) and the bundled upstream [Saturn Client](https://github.com/saturn-vpn/saturn) engine 1.0.1 (MIT).
 
 ## Features
 
@@ -86,7 +86,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 `fetch-engine.ps1` keeps the existing bundled engine by default. With `-Force` it uses a sibling `..\..\saturn\target\release\saturn-client.exe` if present, otherwise downloads `saturn-windows-x86_64-v<tag>.tar.gz` and `SHA256SUMS.txt` from `github.com/saturn-vpn/saturn` releases, verifies SHA-256 and installs `saturn-client.exe`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\fetch-engine.ps1 -Force -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File scripts\fetch-engine.ps1 -Force -Version 1.0.1
 ```
 
 ## Architecture
@@ -110,4 +110,4 @@ Data is stored under `%LocalAppData%\Saturn`. Override the root with `SATURN_HOM
 
 ## Attribution & License
 
-Application source code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (1.0.0, Saturn VPN Contributors / Saturn) is licensed under the **MIT License**, and **Wintun** uses its WireGuard license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Application source code is licensed under the **MIT License** ([LICENSE](LICENSE)). The bundled **Saturn Client** engine (1.0.1, Saturn VPN Contributors / Saturn) is licensed under the **MIT License**, and **Wintun** uses its WireGuard license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

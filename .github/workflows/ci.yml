@@ -40,12 +40,12 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Download Saturn server v1.0.0 for engine tests
+      - name: Download Saturn server v1.0.1 for engine tests
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $archive = 'saturn-windows-x86_64-v1.0.0.tar.gz'
-          $base = 'https://github.com/saturn-vpn/saturn/releases/download/v1.0.0'
+          $archive = 'saturn-windows-x86_64-v1.0.1.tar.gz'
+          $base = 'https://github.com/saturn-vpn/saturn/releases/download/v1.0.1'
           $temp = Join-Path $env:RUNNER_TEMP 'saturn-win'
           New-Item -ItemType Directory -Force -Path $temp | Out-Null
           $archivePath = Join-Path $env:RUNNER_TEMP $archive

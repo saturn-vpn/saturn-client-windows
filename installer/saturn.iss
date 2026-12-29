@@ -1,5 +1,5 @@
 #define MyAppName "Saturn"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.0.1"
 #define MyAppPublisher "Saturn"
 #define MyAppURL "https://saturn-vpn.github.io/clients/windows"
 #define MyAppExeName "Saturn.exe"
