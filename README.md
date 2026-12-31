@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/saturn-vpn/saturn-client-windows/actions/workflows/ci.yml"><img src="https://github.com/saturn-vpn/saturn-client-windows/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/saturn-vpn/saturn-client-windows/releases/latest"><img src="https://img.shields.io/github/v/release/saturn-vpn/saturn-client-windows?color=5B8DEF&label=release" alt="Latest Release" /></a>
-  <a href="https://saturn-vpn.github.io/clients/windows"><img src="https://img.shields.io/badge/docs-saturn-vpn.github.io-8B5CF6" alt="Docs" /></a>
+  <a href="https://saturn-vpn.github.io/clients/windows"><img src="https://img.shields.io/badge/docs-saturn--vpn.github.io-8B5CF6" alt="Docs" /></a>
   <img src="https://img.shields.io/badge/.NET-10.0-512BD4" alt=".NET 10" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10D99B" alt="MIT License" /></a>
 </p>
@@ -40,11 +40,11 @@ A modern, minimal open-source VPN client for Windows built with **WPF** and **.N
 
 | Home | Connected | Light theme |
 | --- | --- | --- |
-| ![](docs/screenshot-dark.png) | ![](docs/screenshot-connected.png) | ![](docs/screenshot-light.png) |
+| ![Saturn for Windows dark theme](docs/screenshot-dark.png) | ![Saturn for Windows connected over QUIC](docs/screenshot-connected.png) | ![Saturn for Windows light theme](docs/screenshot-light.png) |
 
 | Servers | Routing | Logs |
 | --- | --- | --- |
-| ![](docs/screenshot-servers.png) | ![](docs/screenshot-routing.png) | ![](docs/screenshot-logs.png) |
+| ![Saturn for Windows servers](docs/screenshot-servers.png) | ![Saturn for Windows routing rules](docs/screenshot-routing.png) | ![Saturn for Windows logs](docs/screenshot-logs.png) |
 
 ## Installation
 
@@ -75,7 +75,7 @@ dotnet build Saturn.slnx -c Release
 dotnet test Saturn.slnx -c Release --no-build
 ```
 
-The shared suite has 121 tests (`dotnet test shared/Saturn.Shared.slnx -c Release`). Windows-specific tests cover DPAPI, WinINet proxy restore, protocol command registration, `SATURN_HOME` data-root resolution and `InviteFlow` import without an engine (13 deterministic tests: `dotnet test Saturn.slnx -c Release --no-build --filter "FullyQualifiedName!~EngineSmokeTests"`). Two `EngineSmokeTests` exercise real bundled `saturn-client.exe` + `saturn-server.exe` traffic when the server binary is available.
+The shared suite has 122 tests (`dotnet test shared/Saturn.Shared.slnx -c Release`). Windows-specific tests cover DPAPI, WinINet proxy restore, protocol command registration, `SATURN_HOME` data-root resolution and `InviteFlow` import without an engine (13 deterministic tests: `dotnet test Saturn.slnx -c Release --no-build --filter "FullyQualifiedName!~EngineSmokeTests"`). Two `EngineSmokeTests` exercise real bundled `saturn-client.exe` + `saturn-server.exe` traffic when the server binary is available.
 
 Publish a self-contained `win-x64` bundle (uses the engine already present in `third_party\saturn\saturn-client.exe`):
 
