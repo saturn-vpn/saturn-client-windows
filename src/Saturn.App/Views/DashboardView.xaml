@@ -16,7 +16,8 @@
             <Border Style="{StaticResource FloatingPill}" CornerRadius="22" Padding="6,5,14,5"
                     HorizontalAlignment="Center">
                 <Button Background="Transparent" BorderThickness="0" Cursor="Hand"
-                        Command="{Binding OpenServersCommand}" ToolTip="{Binding CurrentHost}">
+                        Command="{Binding OpenServersCommand}" ToolTip="{Binding CurrentHost}"
+                        AutomationProperties.Name="{Binding CurrentName}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <StackPanel Orientation="Horizontal">
@@ -48,7 +49,8 @@
                 <StackPanel Orientation="Horizontal">
                     <RadioButton GroupName="OrbMode" Style="{StaticResource SegmentRadio}"
                                  IsChecked="{Binding IsProxyMode, Mode=TwoWay}" Padding="12,6"
-                                 ToolTip="Browsers and everyday apps">
+                                 ToolTip="Browsers and everyday apps"
+                                 AutomationProperties.Name="{x:Static pres:UiContract+Texts.AppsAndWeb}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE774;" FontFamily="{DynamicResource IconFont}" FontSize="11.5" VerticalAlignment="Center" />
                             <TextBlock Text="{x:Static pres:UiContract+Texts.AppsAndWeb}" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center" />
@@ -56,7 +58,8 @@
                     </RadioButton>
                     <RadioButton GroupName="OrbMode" Style="{StaticResource SegmentRadio}"
                                  IsChecked="{Binding IsTunMode, Mode=TwoWay}" Padding="12,6" Margin="2,0,0,0"
-                                 ToolTip="Whole device including games">
+                                 ToolTip="Whole device including games"
+                                 AutomationProperties.Name="{x:Static pres:UiContract+Texts.WholeDevice}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7F4;" FontFamily="{DynamicResource IconFont}" FontSize="11.5" VerticalAlignment="Center" />
                             <TextBlock Text="{x:Static pres:UiContract+Texts.WholeDevice}" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center" />
@@ -77,6 +80,7 @@
                      MaxWidth="280" MaxHeight="280">
                 <Border x:Name="OrbHitArea" Width="280" Height="280" Background="Transparent"
                         Cursor="Hand" ToolTip="{Binding FriendlyConnectLabel}"
+                        AutomationProperties.Name="{Binding FriendlyConnectLabel}"
                         MouseEnter="Orb_MouseEnter" MouseLeave="Orb_MouseLeave"
                         MouseMove="Orb_MouseMove"
                         MouseLeftButtonDown="Orb_MouseDown"
@@ -84,6 +88,7 @@
                     <controls:KineticOrb x:Name="Orb"
                                          UseLayoutRounding="False"
                                          SnapsToDevicePixels="False"
+                                         AutomationProperties.Name="{Binding FriendlyConnectLabel}"
                                          State="{Binding State}"
                                          HasProfile="{Binding HasProfile}" />
                 </Border>
@@ -113,7 +118,8 @@
                                HorizontalAlignment="Center" Margin="0,4,0,0" />
                     <Button Cursor="Hand" Margin="0,12,0,0" Click="PasteLink_Click"
                             Background="Transparent" BorderThickness="0" HorizontalAlignment="Center"
-                            ToolTip="{x:Static pres:UiContract+Texts.AddServerHint}">
+                            ToolTip="{x:Static pres:UiContract+Texts.AddServerHint}"
+                            AutomationProperties.Name="{x:Static pres:UiContract+Texts.PasteLink}">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="20" Padding="18,10"
@@ -209,7 +215,7 @@
                     </StackPanel>
 
                     <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="14,0,0,0"
-                            Command="{Binding PingCommand}" ToolTip="Ping">
+                            Command="{Binding PingCommand}" ToolTip="Ping" AutomationProperties.Name="Ping">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <StackPanel Orientation="Horizontal">

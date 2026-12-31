@@ -90,14 +90,15 @@
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="ThemeToggleButton" Style="{StaticResource SlimIconButton}"
-                                Width="34" Height="34" Click="ThemeToggle_Click" ToolTip="Theme">
+                                Width="34" Height="34" Click="ThemeToggle_Click" ToolTip="Theme"
+                                AutomationProperties.Name="Theme">
                             <TextBlock x:Name="ThemeGlyph" Text="&#xE706;" FontFamily="{DynamicResource IconFont}"
                                        FontSize="14" />
                         </Button>
                         <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="Minimize_Click"
-                                ToolTip="Minimize" Width="34" Height="30" />
+                                ToolTip="Minimize" AutomationProperties.Name="Minimize" Width="34" Height="30" />
                         <Button Style="{StaticResource WindowCloseButton}" Content="&#xE8BB;" Click="Close_Click"
-                                ToolTip="Close" Width="34" Height="30" />
+                                ToolTip="Close" AutomationProperties.Name="Close" Width="34" Height="30" />
                     </StackPanel>
                 </Grid>
 
@@ -145,6 +146,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Button Content="{Binding Glyph}" Tag="{Binding Key}" ToolTip="{Binding Title}"
+                                            AutomationProperties.Name="{Binding Title}"
                                             Click="DockTab_Click">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource DockTabButton}">

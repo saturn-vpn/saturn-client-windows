@@ -75,7 +75,7 @@ dotnet build Saturn.slnx -c Release
 dotnet test Saturn.slnx -c Release --no-build
 ```
 
-The shared suite has 99 tests (`dotnet test shared/Saturn.Shared.slnx -c Release`). Windows-specific tests cover DPAPI, WinINet proxy restore, protocol command registration, `SATURN_HOME` data-root resolution and `InviteFlow` import without an engine (6 deterministic tests: `dotnet test Saturn.slnx -c Release --no-build --filter "FullyQualifiedName!~EngineSmokeTests"`). Two optional `EngineSmokeTests` exercise real bundled `saturn-client.exe` + `saturn-server.exe` traffic and may be flaky or unavailable on a clean checkout without the server binary.
+The shared suite has 121 tests (`dotnet test shared/Saturn.Shared.slnx -c Release`). Windows-specific tests cover DPAPI, WinINet proxy restore, protocol command registration, `SATURN_HOME` data-root resolution and `InviteFlow` import without an engine (13 deterministic tests: `dotnet test Saturn.slnx -c Release --no-build --filter "FullyQualifiedName!~EngineSmokeTests"`). Two `EngineSmokeTests` exercise real bundled `saturn-client.exe` + `saturn-server.exe` traffic when the server binary is available.
 
 Publish a self-contained `win-x64` bundle (uses the engine already present in `third_party\saturn\saturn-client.exe`):
 

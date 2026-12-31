@@ -41,11 +41,14 @@
                         <RadioButton Content="&#xE774;" GroupName="SetMode" Style="{StaticResource ModeIconRadio}"
                                      IsChecked="{Binding IsProxyMode, Mode=OneWay}"
                                      Command="{Binding SetModeCommand}" CommandParameter="Proxy"
-                                     ToolTip="{x:Static pres:UiContract+Texts.AppsAndWeb}" />
+                                     ToolTip="{x:Static pres:UiContract+Texts.AppsAndWeb}"
+                                     AutomationProperties.Name="{x:Static pres:UiContract+Texts.AppsAndWeb}" />
                         <RadioButton Content="&#xE7F4;" GroupName="SetMode" Style="{StaticResource ModeIconRadio}"
                                      IsChecked="{Binding IsTunMode, Mode=OneWay}"
                                      Command="{Binding SetModeCommand}" CommandParameter="Tun"
-                                     ToolTip="{x:Static pres:UiContract+Texts.WholeDevice}" Margin="4,0,0,0" />
+                                     ToolTip="{x:Static pres:UiContract+Texts.WholeDevice}"
+                                     AutomationProperties.Name="{x:Static pres:UiContract+Texts.WholeDevice}"
+                                     Margin="4,0,0,0" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -57,6 +60,7 @@
                         <TextBlock Text="Auto-connect" Style="{StaticResource RowLabel}" />
                     </StackPanel>
                     <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                  AutomationProperties.Name="Auto-connect"
                                   IsChecked="{Binding AutoConnect, Mode=TwoWay}" />
                 </Grid>
             </Border>
@@ -67,6 +71,7 @@
                     <TextBlock Text="Auto-connect server" FontSize="12.5"
                                Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                     <ComboBox HorizontalAlignment="Right" MinWidth="170"
+                              AutomationProperties.Name="Auto-connect server"
                               ItemsSource="{Binding AutoConnectChoices}"
                               SelectedItem="{Binding SelectedAutoConnect, Mode=TwoWay}"
                               DisplayMemberPath="Name" />
@@ -80,6 +85,7 @@
                         <TextBlock Text="Auto-reconnect" Style="{StaticResource RowLabel}" />
                     </StackPanel>
                     <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                  AutomationProperties.Name="Auto-reconnect"
                                   IsChecked="{Binding AutoReconnect, Mode=TwoWay}" />
                 </Grid>
             </Border>
@@ -91,6 +97,7 @@
                         <TextBlock Text="Start with PC" Style="{StaticResource RowLabel}" />
                     </StackPanel>
                     <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                  AutomationProperties.Name="Start with PC"
                                   IsChecked="{Binding LaunchAtStartup, Mode=TwoWay}" />
                 </Grid>
             </Border>
@@ -102,6 +109,7 @@
                         <TextBlock Text="Close to tray" Style="{StaticResource RowLabel}" />
                     </StackPanel>
                     <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                  AutomationProperties.Name="Close to tray"
                                   IsChecked="{Binding CloseToTray, Mode=TwoWay}" />
                 </Grid>
             </Border>
@@ -113,6 +121,7 @@
                         <TextBlock Text="Notifications" Style="{StaticResource RowLabel}" />
                     </StackPanel>
                     <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                  AutomationProperties.Name="Notifications"
                                   IsChecked="{Binding ShowNotifications, Mode=TwoWay}" />
                 </Grid>
             </Border>
@@ -131,6 +140,7 @@
                         <TextBlock Text="Theme" FontSize="12.5" VerticalAlignment="Center" />
                         <ComboBox HorizontalAlignment="Right" MinWidth="170"
                                   Style="{StaticResource ModernComboBox}"
+                                  AutomationProperties.Name="Theme"
                                   SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}">
                             <ComboBoxItem Content="Dark" />
                             <ComboBoxItem Content="Light" />
@@ -141,6 +151,7 @@
                         <TextBlock Text="Log level" FontSize="12.5" VerticalAlignment="Center" />
                         <ComboBox HorizontalAlignment="Right" MinWidth="170"
                                   Style="{StaticResource ModernComboBox}"
+                                  AutomationProperties.Name="Log level"
                                   SelectedIndex="{Binding LogLevelIndex, Mode=TwoWay}">
                             <ComboBoxItem Content="Errors" />
                             <ComboBoxItem Content="Warnings" />
@@ -152,71 +163,84 @@
                     <Grid Margin="0,6">
                         <TextBlock Text="Start minimized" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Start minimized"
                                       IsChecked="{Binding StartMinimized, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Minimize to tray" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Minimize to tray"
                                       IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="System proxy" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="System proxy"
                                       IsChecked="{Binding EnableSystemProxy, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Detect external IP" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Detect external IP"
                                       IsChecked="{Binding DetectExternalIp, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Kill switch" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Kill switch"
                                       IsChecked="{Binding KillSwitch, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Stealth mode (H3/H2 decoy)" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Stealth mode (H3/H2 decoy)"
                                       IsChecked="{Binding StealthMode, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Default transport" FontSize="12.5" VerticalAlignment="Center" />
                         <ComboBox HorizontalAlignment="Right" MinWidth="170"
                                   Style="{StaticResource ModernComboBox}"
+                                  AutomationProperties.Name="Default transport"
                                   ItemsSource="{Binding TransportOptions}"
                                   SelectedIndex="{Binding DefaultTransportIndex, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Open saturn:// links" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Open saturn:// links"
                                       IsChecked="{Binding RegisterProtocol, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Auto-refresh subscriptions" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Auto-refresh subscriptions"
                                       IsChecked="{Binding AutoRefreshSubscriptions, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6" Visibility="{Binding AutoRefreshSubscriptions, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="Refresh interval (hours)" FontSize="12.5" VerticalAlignment="Center" />
                         <TextBox HorizontalAlignment="Right" Style="{StaticResource ModernTextBox}" Width="86"
                                  MinHeight="34" Padding="10,6" HorizontalContentAlignment="Center"
+                                 AutomationProperties.Name="Refresh interval (hours)"
                                  Text="{Binding RefreshHoursText, UpdateSourceTrigger=LostFocus}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Proxy port" FontSize="12.5" VerticalAlignment="Center" />
                         <TextBox HorizontalAlignment="Right" Style="{StaticResource ModernTextBox}" Width="86"
                                  MinHeight="34" Padding="10,6" HorizontalContentAlignment="Center"
+                                 AutomationProperties.Name="Proxy port"
                                  Text="{Binding ProxyPortText, UpdateSourceTrigger=LostFocus}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Engine port" FontSize="12.5" VerticalAlignment="Center" />
                         <TextBox HorizontalAlignment="Right" Style="{StaticResource ModernTextBox}" Width="86"
                                  MinHeight="34" Padding="10,6" HorizontalContentAlignment="Center"
+                                 AutomationProperties.Name="Engine port"
                                  Text="{Binding EnginePortText, UpdateSourceTrigger=LostFocus}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="Allow LAN proxy connections" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Allow LAN proxy connections"
                                       IsChecked="{Binding AllowLanConnections, Mode=TwoWay}" />
                     </Grid>
                     <StackPanel Visibility="{Binding AllowLanConnections, Converter={StaticResource BoolToVisibility}}" Margin="0,2,0,4">
@@ -224,12 +248,14 @@
                             <TextBlock Text="LAN proxy username" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                             <TextBox HorizontalAlignment="Right" Style="{StaticResource ModernTextBox}" Width="170"
                                      MinHeight="34" Padding="10,6"
+                                     AutomationProperties.Name="LAN proxy username"
                                      Text="{Binding RouterUsername, UpdateSourceTrigger=PropertyChanged}" />
                         </Grid>
                         <Grid Margin="0,4">
                             <TextBlock Text="LAN proxy password" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                             <PasswordBox HorizontalAlignment="Right" Style="{StaticResource ModernPasswordBox}" Width="170"
                                          MinHeight="34" Padding="10,6"
+                                         AutomationProperties.Name="LAN proxy password"
                                          controls:PasswordBoxHelper.BoundPassword="{Binding RouterPassword, Mode=TwoWay}" />
                         </Grid>
                     </StackPanel>
@@ -237,34 +263,40 @@
                         <TextBlock Text="TUN MTU" FontSize="12.5" VerticalAlignment="Center" />
                         <TextBox HorizontalAlignment="Right" Style="{StaticResource ModernTextBox}" Width="86"
                                  MinHeight="34" Padding="10,6" HorizontalContentAlignment="Center"
+                                 AutomationProperties.Name="TUN MTU"
                                  Text="{Binding MtuText, UpdateSourceTrigger=LostFocus}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="TUN device name" FontSize="12.5" VerticalAlignment="Center" />
                         <TextBox HorizontalAlignment="Right" Style="{StaticResource ModernTextBox}" Width="140"
                                  MinHeight="34" Padding="10,6"
+                                 AutomationProperties.Name="TUN device name"
                                  Text="{Binding TunDeviceName, UpdateSourceTrigger=LostFocus}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="TUN system DNS" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="TUN system DNS"
                                       IsChecked="{Binding TunChangeSystemDns, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,6">
                         <TextBlock Text="TUN IPv6" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="TUN IPv6"
                                       IsChecked="{Binding TunAllowIpv6, Mode=TwoWay}" />
                     </Grid>
                     <StackPanel Margin="0,6,0,2">
                         <TextBlock Text="TUN included routes" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4" />
                         <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
                                  FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                 AutomationProperties.Name="TUN included routes"
                                  Text="{Binding TunIncludedRoutes, UpdateSourceTrigger=LostFocus}" />
                     </StackPanel>
                     <StackPanel Margin="0,6,0,2">
                         <TextBlock Text="TUN excluded routes" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4" />
                         <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
                                  FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                 AutomationProperties.Name="TUN excluded routes"
                                  Text="{Binding TunExcludedRoutes, UpdateSourceTrigger=LostFocus}" />
                     </StackPanel>
                     <WrapPanel Margin="0,12,0,0">

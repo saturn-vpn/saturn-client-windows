@@ -25,6 +25,7 @@
                     <TextBlock Text="&#xE721;" FontFamily="{DynamicResource IconFont}" FontSize="13"
                                Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
                     <TextBox Grid.Column="1" Style="{StaticResource InlineInput}"
+                             AutomationProperties.Name="Search servers"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock Grid.Column="1" Text="Search servers" VerticalAlignment="Center" IsHitTestVisible="False">
                         <TextBlock.Style>
@@ -46,6 +47,7 @@
 
             <Button Grid.Column="1" Width="42" Height="42" Cursor="Hand"
                     Margin="8,0,0,0" Command="{Binding ImportClipboardCommand}" ToolTip="{x:Static pres:UiContract+Texts.PasteLink}"
+                    AutomationProperties.Name="{x:Static pres:UiContract+Texts.PasteLink}"
                     Background="Transparent" BorderThickness="0">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
@@ -61,6 +63,7 @@
 
             <Button Grid.Column="2" x:Name="AddButton" Width="42" Height="42" Margin="6,0,0,0"
                     Cursor="Hand" Click="AddButton_Click" ToolTip="Add server"
+                    AutomationProperties.Name="Add server"
                     Background="Transparent" BorderThickness="0">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
@@ -159,11 +162,11 @@
                                             Width="32" Height="32" Margin="0,0,2,0"
                                             Content="&#xE768;" FontSize="12"
                                             Command="{Binding Owner.ConnectCommand}" CommandParameter="{Binding}"
-                                            ToolTip="Connect" />
+                                            ToolTip="Connect" AutomationProperties.Name="Connect" />
 
                                     <Button Grid.Column="4" Style="{StaticResource SlimIconButton}"
                                             Width="32" Height="32" Content="&#xE712;" FontSize="13"
-                                            ToolTip="More" Click="ServerMenu_Click">
+                                            ToolTip="More" AutomationProperties.Name="More" Click="ServerMenu_Click">
                                         <Button.ContextMenu>
                                             <ContextMenu>
                                                 <MenuItem Header="Connect" Command="{Binding Owner.ConnectCommand}" CommandParameter="{Binding}" />
@@ -187,7 +190,8 @@
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <Button Width="76" Height="76" Cursor="Hand" Command="{Binding ImportClipboardCommand}"
-                        Background="Transparent" BorderThickness="0" ToolTip="{x:Static pres:UiContract+Texts.PasteLink}">
+                        Background="Transparent" BorderThickness="0" ToolTip="{x:Static pres:UiContract+Texts.PasteLink}"
+                        AutomationProperties.Name="{x:Static pres:UiContract+Texts.PasteLink}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border Width="76" Height="76" CornerRadius="38"

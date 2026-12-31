@@ -11,7 +11,7 @@
         <!-- Row 0: Level filter + actions -->
         <Grid Margin="0,6,0,8">
             <ComboBox Style="{StaticResource ModernComboBox}" Width="120" HorizontalAlignment="Left"
-                      SelectedIndex="{Binding LevelIndex}">
+                      SelectedIndex="{Binding LevelIndex}" AutomationProperties.Name="Log level filter">
                 <ComboBoxItem Content="All levels" />
                 <ComboBoxItem Content="Debug+" />
                 <ComboBoxItem Content="Info+" />
@@ -21,9 +21,11 @@
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ToggleButton Style="{StaticResource IconToggleButton}" Content="&#xE74B;"
-                              IsChecked="{Binding AutoScroll, Mode=TwoWay}" ToolTip="Auto-scroll" />
+                              IsChecked="{Binding AutoScroll, Mode=TwoWay}" ToolTip="Auto-scroll"
+                              AutomationProperties.Name="Auto-scroll" />
                 <Button x:Name="MoreButton" Style="{StaticResource SlimIconButton}" Content="&#xE712;"
-                        Width="36" Height="36" Click="More_Click" ToolTip="More" Margin="2,0,0,0">
+                        Width="36" Height="36" Click="More_Click" ToolTip="More"
+                        AutomationProperties.Name="More" Margin="2,0,0,0">
                     <Button.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="Copy" Command="{Binding CopyVisibleCommand}" />
@@ -34,7 +36,8 @@
                 </Button>
                 <Button Style="{StaticResource SlimIconButton}" Content="&#xE74D;"
                         Width="36" Height="36" Foreground="{DynamicResource Danger}"
-                        Command="{Binding ClearCommand}" ToolTip="Clear" Margin="2,0,0,0" />
+                        Command="{Binding ClearCommand}" ToolTip="Clear"
+                        AutomationProperties.Name="Clear" Margin="2,0,0,0" />
             </StackPanel>
         </Grid>
 
@@ -49,6 +52,7 @@
                 <TextBlock Text="&#xE721;" FontFamily="{DynamicResource IconFont}" FontSize="12"
                            Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
                 <TextBox Grid.Column="1" Style="{StaticResource InlineInput}"
+                         AutomationProperties.Name="Search logs"
                          Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Grid.Column="1" Text="Search logs" VerticalAlignment="Center" IsHitTestVisible="False">
                     <TextBlock.Style>

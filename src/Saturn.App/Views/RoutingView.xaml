@@ -9,14 +9,16 @@
                 <Border Style="{StaticResource FloatingPill}" CornerRadius="19" Padding="3" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton GroupName="FinalAction" Style="{StaticResource SegmentRadio}"
-                                     IsChecked="{Binding FinalActionProxy, Mode=TwoWay}" Padding="12,7">
+                                     IsChecked="{Binding FinalActionProxy, Mode=TwoWay}" Padding="12,7"
+                                     AutomationProperties.Name="All VPN">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE708;" FontFamily="{DynamicResource IconFont}" FontSize="11.5" VerticalAlignment="Center" />
                                 <TextBlock Text="All VPN" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </RadioButton>
                         <RadioButton GroupName="FinalAction" Style="{StaticResource SegmentRadio}"
-                                     IsChecked="{Binding FinalActionDirect, Mode=TwoWay}" Padding="12,7" Margin="2,0,0,0">
+                                     IsChecked="{Binding FinalActionDirect, Mode=TwoWay}" Padding="12,7" Margin="2,0,0,0"
+                                     AutomationProperties.Name="Selected">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE774;" FontFamily="{DynamicResource IconFont}" FontSize="11.5" VerticalAlignment="Center" />
                                 <TextBlock Text="Selected" FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center" />
@@ -26,7 +28,7 @@
                 </Border>
 
                 <Button Width="42" Height="42" HorizontalAlignment="Right" Cursor="Hand"
-                        Command="{Binding AddRuleCommand}" ToolTip="Add rule"
+                        Command="{Binding AddRuleCommand}" ToolTip="Add rule" AutomationProperties.Name="Add rule"
                         Background="Transparent" BorderThickness="0">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
@@ -70,6 +72,7 @@
 
                                 <ToggleButton Style="{StaticResource SwitchToggle}"
                                               IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                              AutomationProperties.Name="{Binding Name}"
                                               Margin="0,0,12,0" />
 
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
@@ -86,7 +89,7 @@
 
                                 <Button Grid.Column="3" Style="{StaticResource SlimIconButton}"
                                         Width="32" Height="32" Content="&#xE712;" FontSize="13"
-                                        ToolTip="More" Click="RuleMenu_Click">
+                                        ToolTip="More" AutomationProperties.Name="More" Click="RuleMenu_Click">
                                     <Button.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem Header="Edit" Command="{Binding Owner.EditRuleCommand}" CommandParameter="{Binding}" />
@@ -117,11 +120,13 @@
                     <Grid Margin="0,0,0,10">
                         <TextBlock Text="UDP via proxy" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="UDP via proxy"
                                       IsChecked="{Binding EnableUdp, Mode=TwoWay}" />
                     </Grid>
                     <Grid Margin="0,0,0,12">
                         <TextBlock Text="Local network direct" FontSize="12.5" VerticalAlignment="Center" />
                         <ToggleButton HorizontalAlignment="Right" Style="{StaticResource SwitchToggle}"
+                                      AutomationProperties.Name="Local network direct"
                                       IsChecked="{Binding BypassPrivateNetworks, Mode=TwoWay}" />
                     </Grid>
 
@@ -176,6 +181,7 @@
                             </Grid.ColumnDefinitions>
                             <Grid Margin="0,0,6,0">
                                 <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
+                                         AutomationProperties.Name="Host or IP"
                                          Text="{Binding TestHost, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBlock Text="Host or IP (e.g. example.com)" Margin="10,0,10,0"
                                            VerticalAlignment="Center" IsHitTestVisible="False">
@@ -197,6 +203,7 @@
                             <Grid Grid.Column="1">
                                 <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
                                          HorizontalContentAlignment="Center"
+                                         AutomationProperties.Name="Port"
                                          Text="{Binding TestPort, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBlock Text="443" HorizontalAlignment="Center" VerticalAlignment="Center"
                                            IsHitTestVisible="False">
@@ -224,6 +231,7 @@
                             </Grid.ColumnDefinitions>
                             <Grid Margin="0,0,6,0">
                                 <TextBox Style="{StaticResource ModernTextBox}" MinHeight="34" Padding="10,6"
+                                         AutomationProperties.Name="Process"
                                          Text="{Binding TestProcess, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBlock Text="Process (optional)" Margin="10,0,10,0"
                                            VerticalAlignment="Center" IsHitTestVisible="False">
@@ -243,7 +251,8 @@
                                 </TextBlock>
                             </Grid>
                             <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}" MinHeight="34"
-                                      Margin="0,0,6,0" SelectedIndex="{Binding TestProtocolIndex, Mode=TwoWay}">
+                                      Margin="0,0,6,0" SelectedIndex="{Binding TestProtocolIndex, Mode=TwoWay}"
+                                      AutomationProperties.Name="Protocol">
                                 <ComboBoxItem Content="Any" />
                                 <ComboBoxItem Content="TCP" />
                                 <ComboBoxItem Content="UDP" />
